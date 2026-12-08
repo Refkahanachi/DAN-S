@@ -4,10 +4,6 @@
 
 DAN-S is a differentiable adaptive neighbor sampling framework designed for graph-based hyperspectral image (HSI) classification.
 
-The proposed approach adaptively selects informative neighbors by combining spectral entropy and signed Pearson correlation through learnable weighting coefficients. A differentiable Gumbel Top-k sampling mechanism with a Straight-Through Estimator enables the joint optimization of neighbor selection and graph neural network parameters during training.
-
-During inference, deterministic Top-k selection is applied to construct the adaptive neighborhood graph.
-
 ## Datasets
 
 The proposed method is evaluated on three widely used hyperspectral image datasets:
