@@ -1,5 +1,3 @@
-"""Experimental settings from the December 7 manuscript."""
-
 TAU_S = 0.5
 NUM_EPOCHS = 200
 SEEDS = (42,43,44,45,46)
