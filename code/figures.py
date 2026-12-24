@@ -1,4 +1,3 @@
-"""Figures computed from actual experiment outputs only."""
 import numpy as np
 import pandas as pd
 import matplotlib
