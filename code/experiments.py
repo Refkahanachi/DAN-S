@@ -88,7 +88,6 @@ class DatasetExperiment:
                 generator=torch.Generator(device=device).manual_seed(seed)
                 scores=torch.rand(g.size(1),device=device,generator=generator)
                 g=g[:,local_topk_mask(scores,layout,job.k)]
-            # Keep identical initial weights for the same seed across controls.
             set_seed(seed)
             r=train_gcn(self.X,self.y,g,*masks,self.nc,depth=job.depth,
                         num_epochs=self.args.epochs,evaluate_test=False)
@@ -104,7 +103,7 @@ class DatasetExperiment:
         row["params_total_M"]=row.get("params_M",0.)+row.get("params_sampler_M",0.)
         row["flops_inference_G"]=(len(self.y)*self.X.shape[1]*128+len(self.y)*128*self.nc+
             job.depth*(2*len(self.y)*128*128+2*r["selected_edges"]*128))/1e9 if job.backbone=="GCN" else np.nan
-        # The analytic FLOP formula is GCN-specific.
+        
         if job.backbone!="GCN": row["flops_G"]=np.nan
         if job.method in ("Full_24_neighbor","Random_topk"):
             row.update(params_sampler_M=0.)
@@ -143,7 +142,6 @@ class DatasetExperiment:
                     write_table(rows,out)
         df=pd.DataFrame(rows)
         grid=df.groupby(["k","tau"]).OA_val.agg(OA_val_mean="mean",OA_val_std=lambda x:x.std(ddof=0)).reset_index()
-        # At manuscript reporting precision, tie -> smaller validation std -> smaller k.
         grid["reported_OA_percent"]=(100*grid.OA_val_mean).round(2)
         grid=grid.sort_values(["reported_OA_percent","OA_val_std","k","tau"],ascending=[False,True,True,True])
         grid.to_csv(out/"validation_ranking.csv",index=False)
@@ -214,7 +212,6 @@ class DatasetExperiment:
                     histories.extend(dict(without_coefficients(h),variant=label,seed=seed) for h in r["history"])
                 rows.append(row); write_table(rows,out)
         if sec=="4.3.3":
-            # A compact Table 6-style export, including all three test metrics.
             df=pd.read_csv(out/"summary.csv")
             columns=["dataset","variant","k","tau"]
             table=df[columns].copy()
@@ -230,8 +227,6 @@ def run_all(args):
     tuning_tables=[]
     for name in args.datasets:
         exp=DatasetExperiment(name,args)
-        # Keep the manuscript order even if --sections was supplied out of order.
-        # With fresh validation-based hyperparameters, tuning must precede evaluation.
         if args.select_from_validation and "4.3.2" in args.sections:
             tuning_tables.append(exp.tuning())
         for sec in SECTIONS:
