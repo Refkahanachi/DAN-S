@@ -1,4 +1,3 @@
-"""Original full-batch trainers; no console output during epochs."""
 import time
 import numpy as np
 import torch
@@ -6,7 +5,7 @@ import torch.nn.functional as F
 from torch.nn import ModuleList
 from torch_geometric.utils import softmax
 from config import NUM_EPOCHS, TAU_S
-from model import ImprovedGCN1, WeightedLayer
+from model import GCN, WeightedLayer
 from sampler import LearnableSampler, compute_edge_metrics, build_neighbor_slots, local_topk_mask, differentiable_topk_gumbel_fast, deterministic_topk
 from utils import reset_peak_memory, get_peak_memory_MB, compute_flops_thop, compute_all_metrics
 
@@ -28,7 +27,7 @@ def train_gcn_dynamic_sampling(
     test_mask = test_mask.to(device)
     n_nodes = X_tensor.size(0)
 
-    model = ImprovedGCN1(X.shape[1], hidden_dim, n_classes, num_layers=depth, dropout_rate=0.1).to(device)
+    model = GCN(X.shape[1], hidden_dim, n_classes, num_layers=depth, dropout_rate=0.1).to(device)
     if backbone != "GCN":
         model.gcn_layers = ModuleList([WeightedLayer(hidden_dim, backbone) for _ in range(depth)]).to(device)
 
@@ -43,14 +42,12 @@ def train_gcn_dynamic_sampling(
     reset_peak_memory()
     train_start = time.time()
 
-    # Fixed spectral features: compute edge statistics once per run.
     with torch.no_grad():
         H_edge, edge_corr = compute_edge_metrics(X_tensor, edge_index, tau=tau_s)
         layout = build_neighbor_slots(edge_index, n_nodes, max_degree=max(1,int(torch.bincount(edge_index[0], minlength=n_nodes).max())))
         if corr_mode == "abs": edge_corr = edge_corr.abs()
         if corr_mode == "square": edge_corr = edge_corr.square()
 
-    # Random baseline: one uniform random subgraph per run, reused at evaluation.
     baseline_graph = None
     if method == "Full_24_neighbor":
         baseline_graph = (edge_index, None)
@@ -161,12 +158,10 @@ def train_gcn(X, y, edge_index, train_mask, val_mask, test_mask, n_classes, dept
     y = torch.as_tensor(y, dtype=torch.long, device=device)
     ei = edge_index.to(device)
     tr, va, te = [m.to(device) for m in (train_mask, val_mask, test_mask)]
-    model = ImprovedGCN1(X.shape[1], 128, n_classes, num_layers=depth, dropout_rate=0.1).to(device)
+    model = GCN(X.shape[1], 128, n_classes, num_layers=depth, dropout_rate=0.1).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=0.003, weight_decay=5e-4)
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
     params_M = sum(p.numel() for p in model.parameters()) / 1e6
-    # Same analytical GCNConv counting convention as the DAN-S THOP hook.
-    # Linear projections included; normalization/activation operations excluded.
     N, E = x.size(0), ei.size(1)
     flops_G = (N*X.shape[1]*128 + N*128*n_classes + len(model.gcn_layers)*(2*N*128*128 + 2*E*128))/1e9
     reset_peak_memory()
