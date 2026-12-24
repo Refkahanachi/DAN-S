@@ -22,7 +22,6 @@ def load_dataset(name, data_root):
         raise ValueError(f"Unexpected data dimensions: {gt.shape}, {image.shape}")
     gt = gt.reshape(-1)
     valid = gt != 0
-    # Match the original transductive protocol: normalize ALL image pixels, then filter.
     X = StandardScaler().fit_transform(image.reshape(H*W, -1))[valid].astype(np.float32)
     y = gt[valid].astype(np.int64)-1
     pix = np.flatnonzero(valid)
