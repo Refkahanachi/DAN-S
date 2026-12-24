@@ -33,7 +33,6 @@ class WeightedLayer(nn.Module):
         if self.kind=='GAT':
             i=torch.cat([i,torch.arange(len(x),device=x.device)]); j=torch.cat([j,torch.arange(len(x),device=x.device)])
             w=torch.cat([w,x.new_ones(len(x))]); logits=F.leaky_relu(self.att(torch.cat([z[i],z[j]],1)).flatten(),.2)
-            # Positive gated attention, including self loops.
             q=softmax(logits,i,num_nodes=len(x))*w
         else: q=w
         den=x.new_zeros(len(x)).index_add(0,i,q).clamp_min(1e-8)
