@@ -31,7 +31,6 @@ def load_dataset(name, data_root):
     return H, W, gt, X, y, nc, valid, pix
 
 def load_split(name, seed, splits_root, pix, y, allow_flat=False):
-    """The data are never resplit. Validate mapping and partition, and retain SHA-256."""
     base = Path(splits_root)
     filename = f"split_seed{seed}.npz"
     candidates = [base/SPLIT_FOLDERS[name]/filename]
