@@ -1,4 +1,3 @@
-"""Run manuscript experiments excluding the depth study and external SOTA methods."""
 from dataclasses import dataclass, asdict, replace
 from pathlib import Path
 import gc
@@ -32,7 +31,6 @@ class Job:
     hard: bool = True
 
 def without_coefficients(row):
-    # Do not export learned coefficient values. The sampler checkpoint remains usable.
     return {key:value for key,value in row.items()
             if key.lower() not in ("alpha","beta","log_alpha","log_beta")}
 
@@ -100,7 +98,6 @@ class DatasetExperiment:
                  num_epochs=self.args.epochs,top_k=job.k,tau=job.tau,method=job.method,
                  seed=seed,depth=job.depth,backbone=job.backbone,corr_mode=job.corr_mode,
                  anneal=job.anneal,hard=job.hard,evaluate_test=False)
-        # No test metrics are accessed during fitting or the hyperparameter sweep.
         row={k:(v.item() if isinstance(v,np.generic) else v) for k,v in r.items() if isinstance(v,(float,int,np.number))}
         row.update(asdict(job),dataset=self.folder,seed=seed,split_seed=self.splits[seed]["split_seed"],
                    preproc_time=prep,total_time=prep+r["train_time"]+r["infer_time"])
