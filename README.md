@@ -35,8 +35,45 @@ Each `.npz` file contains:
 - `test_idx`: Test node indices.
 - `valid_pixel_idx`: Mapping between graph nodes and the original image pixels.
 
-## Code Availability
+## Installation and Execution
 
-The experimental data splits are currently available in this repository.
+Install the required dependencies:
 
-The complete source code of DAN-S will be made publicly available upon acceptance of the manuscript.
+```bash
+pip install -r requirements.txt
+```
+
+Run all experiments:
+
+```bash
+python main.py
+```
+
+To run experiments on a specific dataset:
+
+```bash
+# Indian Pines
+python main.py --datasets ip
+
+# Pavia University
+python main.py --datasets pu
+
+# Salinas
+python main.py --datasets sa
+```
+
+To run a specific experimental section:
+
+```bash
+python main.py --datasets ip --sections 4.2
+```
+
+To run multiple sections:
+
+```bash
+python main.py --datasets pu --sections 4.3.1 4.3.2 4.3.3 4.3.4
+```
+
+## Results
+
+The experimental results are automatically saved in the output directory.
