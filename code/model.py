@@ -1,4 +1,3 @@
-"""Shared backbone and original weighted alternative layers."""
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -6,7 +5,7 @@ from torch.nn import Linear, LayerNorm, ReLU, Dropout, ModuleList
 from torch_geometric.nn import GCNConv
 from torch_geometric.utils import softmax
 
-class ImprovedGCN1(nn.Module):
+class GCN(nn.Module):
     def __init__(self, input_dim, hidden_dim, output_dim, num_layers=3, dropout_rate=0.5):
         super().__init__()
         self.input_proj = Linear(input_dim, hidden_dim)
