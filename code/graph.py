@@ -1,10 +1,7 @@
-"""Spatial candidate graph. Edge ordering follows the original implementation."""
 import numpy as np
 import torch
 
 def build_spatial_graph(valid_idx, H, W, window=5):
-    # Convention: edge_index[0] is the central node, edge_index[1] its neighbor.
-    # No self-loops here; GCNConv adds them during normalization.
     valid_pixel_idx = np.flatnonzero(valid_idx)
     node_mapping = np.full(H * W, -1, dtype=np.int64)
     node_mapping[valid_pixel_idx] = np.arange(len(valid_pixel_idx))
