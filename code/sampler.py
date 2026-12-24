@@ -1,4 +1,3 @@
-"""Differentiable sampling, spectral score and local selection."""
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -41,7 +40,6 @@ def compute_edge_metrics(x, edge_index, tau=0.5, chunk_size=32768):
     return H_edge, edge_corr
 
 def build_neighbor_slots(edge_index, num_nodes, max_degree=24):
-    # One fixed slot per candidate edge; preprocessing only.
     row = edge_index[0]
     order = torch.argsort(row, stable=True)
     counts = torch.bincount(row, minlength=num_nodes)
@@ -60,7 +58,6 @@ def local_topk_mask(values, layout, top_k):
     padded = values.new_full((n * P,), -torch.inf)
     padded[slots] = values.detach()
     padded = padded.view(n, P)
-    # Independent Top-K per node, not a global edge sort.
     idx = padded.topk(min(top_k, P), dim=1, sorted=False).indices
     mask = torch.zeros_like(padded, dtype=torch.bool)
     mask.scatter_(1, idx, True)
