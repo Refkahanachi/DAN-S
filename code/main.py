@@ -1,4 +1,3 @@
-"""Command-line entry point for all manuscript experiments."""
 from pathlib import Path
 import argparse
 from config import DATASETS, SEEDS, SECTIONS, NUM_EPOCHS
